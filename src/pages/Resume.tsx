@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Download, ExternalLink, ArrowLeft, FileText, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -5,6 +6,12 @@ import { Button } from '@/components/ui/button';
 import { fadeInUp } from '@/lib/motion';
 
 const ResumePage = () => {
+    useEffect(() => {
+        const prev = document.title;
+        document.title = 'Résumé | Senthilkumaran P — AI & Software Engineer';
+        return () => { document.title = prev; };
+    }, []);
+
     return (
         <div className="min-h-screen bg-background text-foreground flex flex-col pt-24 pb-16 px-4 md:px-8">
             <div className="max-w-6xl mx-auto w-full">
@@ -25,10 +32,10 @@ const ResumePage = () => {
                         </Button>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
+                                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                                     Resume
                                 </h1>
-                                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
                                     <Sparkles size={10} />
                                     Latest
                                 </span>

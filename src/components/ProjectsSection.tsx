@@ -1,484 +1,183 @@
-import { useState, type MouseEvent as ReactMouseEvent, useRef } from 'react';
-import { motion, useMotionValue, useSpring, AnimatePresence } from 'framer-motion';
-import { 
-  Github, 
-  ExternalLink, 
-  Sparkles, 
-  Receipt, 
-  BrainCircuit, 
-  TrendingUp, 
-  Microscope, 
-  Layers, 
-  Compass, 
-  ArrowUpRight, 
-  CheckCircle2,
-  Terminal,
-  Zap,
-  ShieldCheck,
-  Cpu,
-  Database
-} from 'lucide-react';
-import { Button } from './ui/button';
-import { fadeInUp, spring, staggerContainer, viewport } from '@/lib/motion';
-import GradientBlob from './GradientBlob';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, Github, ScanSearch } from 'lucide-react';
+import { fadeInUp, staggerContainer, viewport } from '@/lib/motion';
+import { profile, projects, type Project } from '@/data/portfolio';
+import ProjectArt from './projects/ProjectArt';
+import ProjectModal from './projects/ProjectModal';
+import { OPEN_PROJECT } from '@/lib/events';
 
-type CategoryKey = 'all' | 'production' | 'ai_agents' | 'backend' | 'fullstack' | 'vision_ml';
+const Card = ({ p, onOpen }: { p: Project; onOpen: () => void }) => (
+  <motion.article
+    data-card
+    variants={fadeInUp}
+    whileHover={{ y: -3 }}
+    className="ink-card group relative flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-3xl p-4 text-white sm:w-[46%] md:w-[31%] lg:w-[calc((100%-80px)/5)]"
+  >
+    {p.badge && (
+      <span className="absolute right-3 top-3 z-20 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-sky-100 backdrop-blur">
+        {p.badge}
+      </span>
+    )}
 
-interface ProjectItem {
-  id: string;
-  title: string;
-  tagline: string;
-  categories: CategoryKey[];
-  badge: string;
-  badgeColor: string;
-  statusText: string;
-  icon: typeof Receipt;
-  metricChips: { label: string; icon?: typeof Zap }[];
-  highlights: string[];
-  tech: string[];
-  github: string;
-  live?: string;
-  liveLabel?: string;
-  accentGradient: string;
-  glowColor: string;
-}
-
-const projects: ProjectItem[] = [
-  {
-    id: 'maestro-billing',
-    title: 'Maestro-Billing',
-    tagline: 'Production GST Billing System & Thermal Engine',
-    categories: ['production', 'fullstack', 'backend'],
-    badge: 'Production Client',
-    badgeColor: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-    statusText: 'In Active Production',
-    icon: Receipt,
-    metricChips: [
-      { label: '18 Zero-Loss Migrations', icon: ShieldCheck },
-      { label: 'Integer Currency (Paise)', icon: Zap },
-      { label: 'WhatsApp & 80mm ESC/POS', icon: Terminal }
-    ],
-    highlights: [
-      'Shipped a GST-compliant billing system for a photography studio in a single npm monorepo (React 18, Fastify, Prisma, SQLite WAL).',
-      'Whole-rupee CGST/SGST tax reconciliation eliminating floating-point calculation errors.',
-      'Three automated dispatch pipelines: PDF invoices, 80mm thermal receipts, and WhatsApp API integration.'
-    ],
-    tech: ['React 18', 'Vite', 'Tailwind', 'Fastify', 'Prisma', 'SQLite (WAL)', 'WhatsApp API'],
-    github: 'https://github.com/SenthilkumaranPSK/Maestro-billing',
-    accentGradient: 'from-emerald-500/20 via-teal-500/10 to-cyan-500/20',
-    glowColor: 'group-hover:shadow-emerald-500/10'
-  },
-  {
-    id: 'aurexis-ai',
-    title: 'AUREXIS AI',
-    tagline: 'Cognitive Multi-Agent Financial Intelligence Platform',
-    categories: ['production', 'ai_agents', 'backend', 'fullstack'],
-    badge: 'IJIRT Published Paper',
-    badgeColor: 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30',
-    statusText: '1st Author Research (Vol. 12 Issue 12)',
-    icon: BrainCircuit,
-    metricChips: [
-      { label: 'Multi-Agent Orchestration', icon: Cpu },
-      { label: 'Local deepseek-v2 (Ollama)', icon: Zap },
-      { label: 'Docker Containerized', icon: Terminal }
-    ],
-    highlights: [
-      'FastAPI service coordinating specialized autonomous agents for portfolio analysis, transaction auditing, and risk forecasting.',
-      'Published as First Author in IJIRT (May 2026): "A Cognitive AI-based System for Real-Time Financial Analysis".',
-      'Local offline LLM inference via Ollama (deepseek-v2) with weighted risk scoring and scenario simulations.'
-    ],
-    tech: ['Python', 'FastAPI', 'React/Vite', 'Ollama (deepseek-v2)', 'scikit-learn', 'Docker'],
-    github: 'https://github.com/SenthilkumaranPSK/AUREXIS_AI',
-    live: 'https://aurexis-ai.vercel.app',
-    liveLabel: 'Live Demo',
-    accentGradient: 'from-cyan-500/20 via-blue-500/10 to-indigo-500/20',
-    glowColor: 'group-hover:shadow-cyan-500/10'
-  },
-  {
-    id: 'demand-forecasting',
-    title: 'Demand Forecasting Platform',
-    tagline: 'Model Registry & High-Throughput Forecast API',
-    categories: ['backend', 'production'],
-    badge: 'Model Registry & API',
-    badgeColor: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
-    statusText: 'High-Throughput Service',
-    icon: TrendingUp,
-    metricChips: [
-      { label: 'AWS S3 + PostgreSQL Registry', icon: Database },
-      { label: '50/80/90% Confidence Intervals', icon: Zap },
-      { label: 'Property-Based Testing', icon: ShieldCheck }
-    ],
-    highlights: [
-      'Enterprise model registry storing model artifacts in AWS S3 with versioned schema in PostgreSQL & SQLAlchemy 2.0.',
-      'FastAPI service with key-based authentication, per-client rate limiting, and structured JSON telemetry.',
-      'Tested with pytest-asyncio, Hypothesis property-based testing, and moto AWS mocking suites.'
-    ],
-    tech: ['Python', 'FastAPI', 'PostgreSQL', 'SQLAlchemy 2.0', 'AWS S3', 'Prophet', 'Hypothesis'],
-    github: 'https://github.com/SenthilkumaranPSK/Sales-Demand-Predictor',
-    accentGradient: 'from-blue-500/20 via-indigo-500/10 to-violet-500/20',
-    glowColor: 'group-hover:shadow-blue-500/10'
-  },
-  {
-    id: 'nuclei-segmentation',
-    title: 'Nuclei Instance Segmentation',
-    tagline: 'Classical OpenCV vs PyTorch Deep Learning U-Net',
-    categories: ['vision_ml', 'ai_agents'],
-    badge: 'Medical CV & U-Net',
-    badgeColor: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-    statusText: 'BBBC039 Broad Institute Benchmark',
-    icon: Microscope,
-    metricChips: [
-      { label: 'PyTorch U-Net & Watershed', icon: Cpu },
-      { label: '16-Bit Percentile Normalization', icon: Zap },
-      { label: 'Dice, IoU & Instance F1', icon: ShieldCheck }
-    ],
-    highlights: [
-      'Benchmarked classical OpenCV against a PyTorch U-Net on the BBBC039 dataset (200 fluorescence microscopy images).',
-      'Distance-transform seeded watershed and learned boundary channels to cleanly segment overlapping nuclei.',
-      'Preserved low-intensity dim nuclei across 16-bit dynamic range; served inference via FastAPI endpoint.'
-    ],
-    tech: ['Python', 'PyTorch', 'torchvision', 'OpenCV', 'scikit-image', 'FastAPI', 'U-Net'],
-    github: 'https://github.com/SenthilkumaranPSK/Biomedical-Image-Analysis',
-    accentGradient: 'from-rose-500/20 via-pink-500/10 to-purple-500/20',
-    glowColor: 'group-hover:shadow-rose-500/10'
-  },
-  {
-    id: 'rag-assistant',
-    title: 'RAG Knowledge Assistant',
-    tagline: 'Dense Vector + BM25 with Cross-Encoder Reranking',
-    categories: ['ai_agents', 'backend'],
-    badge: 'Hybrid Search Engine',
-    badgeColor: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
-    statusText: 'Hybrid Dense + Sparse RAG',
-    icon: Layers,
-    metricChips: [
-      { label: 'ChromaDB + BM25 Hybrid', icon: Database },
-      { label: 'Cross-Encoder Reranking', icon: Zap },
-      { label: '100% Local Privacy', icon: ShieldCheck }
-    ],
-    highlights: [
-      'Hybrid retrieval combining dense vector search (sentence-transformers) with BM25 sparse keyword matching.',
-      'Sentence-aware overlapping chunking with pdfplumber and query rewriting for high precision document parsing.',
-      '100% local, citation-grounded response generation for absolute enterprise data privacy.'
-    ],
-    tech: ['Python', 'sentence-transformers', 'ChromaDB', 'BM25', 'Cross-Encoder', 'pdfplumber'],
-    github: 'https://github.com/SenthilkumaranPSK/RAG-Chatbot',
-    accentGradient: 'from-purple-500/20 via-violet-500/10 to-indigo-500/20',
-    glowColor: 'group-hover:shadow-purple-500/10'
-  },
-  {
-    id: 'travelgenie',
-    title: 'TravelGenie — AI Trip Planner',
-    tagline: 'Generative Travel Planner with Live Geolocation',
-    categories: ['ai_agents', 'fullstack'],
-    badge: 'GenAI + Live Maps',
-    badgeColor: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-    statusText: 'Context-Aware GenAI Engine',
-    icon: Compass,
-    metricChips: [
-      { label: 'Google Gemini Context Engine', icon: Cpu },
-      { label: 'Leaflet & OpenStreetMap', icon: Zap },
-      { label: 'Live Overpass & Geocoding', icon: Terminal }
-    ],
-    highlights: [
-      'Generates day-wise itineraries tailored to destination, budget, and travel style with a context-aware Gemini assistant.',
-      'Integrated real-time weather, Nominatim geocoding, and venue discovery via Overpass API.',
-      'Interactive Leaflet maps with seamless Google Maps handoff for turn-by-turn navigation.'
-    ],
-    tech: ['Node.js', 'Express', 'React', 'Google Gemini', 'Leaflet', 'OpenStreetMap', 'Vercel'],
-    github: 'https://github.com/SenthilkumaranPSK/AI-Smart-Travel-Agent',
-    accentGradient: 'from-amber-500/20 via-orange-500/10 to-yellow-500/20',
-    glowColor: 'group-hover:shadow-amber-500/10'
-  }
-];
-
-const categoriesList: { key: CategoryKey; label: string }[] = [
-  { key: 'all', label: 'All Projects' },
-  { key: 'production', label: 'Production & Client' },
-  { key: 'ai_agents', label: 'AI & GenAI' },
-  { key: 'backend', label: 'Backend & APIs' },
-  { key: 'fullstack', label: 'Full-Stack' },
-  { key: 'vision_ml', label: 'Vision & ML' },
-];
-
-const ProjectCard = ({ project }: { project: ProjectItem }) => {
-  const rotateX = useMotionValue(0);
-  const rotateY = useMotionValue(0);
-  const springRotateX = useSpring(rotateX, { stiffness: 220, damping: 22 });
-  const springRotateY = useSpring(rotateY, { stiffness: 220, damping: 22 });
-
-  const handleMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    rotateY.set(px * 7);
-    rotateX.set(-py * 7);
-  };
-
-  const handleMouseLeave = () => {
-    rotateX.set(0);
-    rotateY.set(0);
-  };
-
-  const IconComponent = project.icon;
-
-  return (
-    <motion.div
-      layout
-      variants={fadeInUp}
-      whileHover={{ y: -6, transition: spring }}
-      style={{ perspective: 1200 }}
-      className="h-full"
+    <button
+      onClick={onOpen}
+      className="relative -mx-1 mb-3 aspect-[5/3] overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_50%_40%,hsl(225_90%_40%/0.45),transparent_70%)] p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+      aria-label={`Open the ${p.title} case study`}
     >
-      <motion.div
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        style={{ rotateX: springRotateX, rotateY: springRotateY, transformStyle: 'preserve-3d' }}
-        className={`group relative bg-card/75 backdrop-blur-xl border border-border/80 rounded-3xl p-6 sm:p-7 flex flex-col h-full shadow-2xl shadow-black/40 hover:border-primary/50 transition-all duration-300 overflow-hidden ${project.glowColor}`}
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(hsl(220_90%_70%/0.07)_1px,transparent_1px),linear-gradient(90deg,hsl(220_90%_70%/0.07)_1px,transparent_1px)] bg-[size:16px_16px]" />
+      <div className="relative h-full transition-transform duration-700 group-hover:scale-[1.03]">
+        <ProjectArt kind={p.art} />
+      </div>
+      {/* scan beam sweeps the illustration on hover */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-cyan-300/35 to-transparent opacity-0 transition-none group-hover:left-[110%] group-hover:opacity-100 group-hover:transition-[transform,opacity] group-hover:duration-1000" />
+      <span className="absolute inset-x-3 bottom-3 flex translate-y-2 items-center justify-center gap-1.5 rounded-full bg-white/90 py-1.5 text-[11px] font-bold text-slate-900 opacity-0 shadow-lg transition-[transform,opacity] duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+        <ScanSearch size={13} /> Open case study
+      </span>
+    </button>
+
+    <h3 className="text-base font-bold">{p.title}</h3>
+    <p className="text-[11px] font-medium text-sky-200/80">{p.subtitle}</p>
+    <p className="mt-2 flex-1 text-xs leading-relaxed text-slate-300">{p.description}</p>
+
+    <div className="mt-3 flex flex-wrap gap-1">
+      {p.tags.map((t) => (
+        <span key={t} className="rounded-md bg-white/5 px-1.5 py-0.5 font-mono text-[9px] text-sky-100/80">
+          {t}
+        </span>
+      ))}
+    </div>
+
+    <div className="mt-4 flex items-center gap-2">
+      <button
+        onClick={onOpen}
+        className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1.5 text-[11px] font-semibold transition-colors hover:border-sky-300 hover:bg-white/10"
       >
-        {/* Subtle Ambient Radial Glow */}
-        <div className={`absolute top-0 inset-x-0 h-44 bg-gradient-to-b ${project.accentGradient} opacity-50 group-hover:opacity-80 transition-opacity pointer-events-none`} />
-
-        {/* Top Simulated IDE / Telemetry Status Bar */}
-        <div className="relative z-10 flex items-center justify-between gap-3 pb-4 mb-4 border-b border-border/60">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block" />
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80 inline-block" />
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
-            <span className="text-[10px] font-mono text-muted-foreground ml-2 font-medium tracking-wide">
-              {project.statusText}
-            </span>
-          </div>
-
-          <span className={`inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${project.badgeColor}`}>
-            <Sparkles size={10} />
-            {project.badge}
-          </span>
-        </div>
-
-        {/* Card Title & Icon Header */}
-        <div className="relative z-10 flex items-start gap-3.5 mb-3">
-          <div className="w-11 h-11 rounded-2xl bg-secondary/90 border border-border/80 flex items-center justify-center shrink-0 text-primary shadow-inner group-hover:scale-105 group-hover:border-primary/40 transition-all">
-            <IconComponent size={22} />
-          </div>
-          <div>
-            <h3 className="text-xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors flex items-center gap-1.5">
-              {project.title}
-            </h3>
-            <p className="text-xs text-muted-foreground font-medium mt-0.5 leading-snug">
-              {project.tagline}
-            </p>
-          </div>
-        </div>
-
-        {/* Key Architectural Metric Chips */}
-        <div className="relative z-10 flex flex-wrap gap-1.5 my-3">
-          {project.metricChips.map((chip, idx) => {
-            const ChipIcon = chip.icon || Zap;
-            return (
-              <span
-                key={idx}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-secondary/60 hover:bg-secondary text-foreground/90 rounded-lg border border-border/70 transition-colors"
-              >
-                <ChipIcon size={12} className="text-primary shrink-0" />
-                {chip.label}
-              </span>
-            );
-          })}
-        </div>
-
-        {/* Structured Engineering Highlights */}
-        <div className="relative z-10 flex-grow my-3 space-y-2">
-          {project.highlights.map((bullet, idx) => (
-            <div key={idx} className="flex items-start gap-2 text-xs text-muted-foreground/95 leading-relaxed">
-              <CheckCircle2 size={13} className="text-primary/80 shrink-0 mt-0.5" />
-              <span>{bullet}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Tech Stack Badges */}
-        <div className="relative z-10 flex flex-wrap gap-1.5 pt-3 pb-5 border-t border-border/50">
-          {project.tech.map((tech) => (
-            <span
-              key={tech}
-              className="px-2 py-0.5 text-[10px] font-mono font-medium bg-background/80 text-foreground/80 rounded-md border border-border/70"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
-
-        {/* Bottom CTA Buttons */}
-        <div className="relative z-10 flex items-center gap-2.5 pt-1 mt-auto">
-          <Button
-            size="sm"
-            className="flex-1 bg-secondary/90 hover:bg-primary/20 hover:text-primary border border-border/80 hover:border-primary/40 text-foreground font-semibold rounded-xl text-xs gap-1.5 transition-all shadow-sm"
-            asChild
-          >
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${project.title} on GitHub`}
-            >
-              <Github size={14} />
-              View Source
-            </a>
-          </Button>
-
-          {project.live && (
-            <Button
-              size="sm"
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl text-xs gap-1.5 shadow-md shadow-primary/25 hover:shadow-primary/40 transition-all"
-              asChild
-            >
-              <a
-                href={project.live}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Live Demo of ${project.title}`}
-              >
-                <ExternalLink size={13} />
-                {project.liveLabel || 'Live Demo'}
-              </a>
-            </Button>
-          )}
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-};
+        View Project <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+      </button>
+      <a
+        href={p.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="ml-auto rounded-full p-1.5 text-slate-300 transition-colors hover:text-white"
+        aria-label={`${p.title} source on GitHub`}
+      >
+        <Github size={15} />
+      </a>
+      {p.live && (
+        <a
+          href={p.live}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-full p-1.5 text-slate-300 transition-colors hover:text-white"
+          aria-label={`${p.title} live demo`}
+        >
+          <ExternalLink size={14} />
+        </a>
+      )}
+    </div>
+  </motion.article>
+);
 
 const ProjectsSection = () => {
-  const [activeCategory, setActiveCategory] = useState<CategoryKey>('all');
-  const sectionRef = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
-  const filteredProjects = projects.filter((project) =>
-    activeCategory === 'all' ? true : project.categories.includes(activeCategory)
+  // "Used in" links elsewhere on the page open a project here.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      setOpenId(id);
+    };
+    window.addEventListener(OPEN_PROJECT, onOpen);
+    return () => window.removeEventListener(OPEN_PROJECT, onOpen);
+  }, []);
+
+  const list = projects;
+  const openIndex = list.findIndex((p) => p.id === openId);
+
+  const step = useCallback(
+    (dir: 1 | -1) => {
+      if (openIndex < 0) return;
+      setOpenId(list[(openIndex + dir + list.length) % list.length].id);
+    },
+    [openIndex, list],
   );
 
-  const getCategoryCount = (catKey: CategoryKey) => {
-    if (catKey === 'all') return projects.length;
-    return projects.filter((p) => p.categories.includes(catKey)).length;
+  const scroll = (dir: 1 | -1) => {
+    const el = track.current;
+    if (!el) return;
+    const card = el.querySelector<HTMLElement>('[data-card]');
+    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 240) + 20), behavior: 'smooth' });
   };
 
   return (
-    <section ref={sectionRef} id="projects" className="py-20 md:py-28 relative overflow-hidden">
-      <GradientBlob color="secondary" className="w-[36rem] h-[36rem] top-6 right-6 opacity-40" />
-      <GradientBlob color="primary" className="w-[30rem] h-[30rem] bottom-6 left-6 opacity-35" />
-
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
-        
-        {/* Section Header */}
+    <section id="projects" className="relative py-16 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={viewport}
           variants={fadeInUp}
-          className="text-center mb-10"
+          className="flex flex-wrap items-end justify-between gap-4"
         >
-          <div className="flex items-center justify-center gap-2 md:gap-3 mb-3">
-            <div className="w-6 md:w-12 h-[1px] bg-primary" />
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight">
-              Engineering <span className="text-gradient">Projects</span>
+          <div>
+            <span className="eyebrow">My Projects</span>
+            <h2 className="section-title">
+              Built, Shipped <span className="text-primary">and Measured</span>
             </h2>
-            <div className="w-6 md:w-12 h-[1px] bg-primary" />
-          </div>
-          <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto">
-            Production systems shipped for paying clients, published AI research papers, high-throughput APIs, and deep learning models.
-          </p>
-        </motion.div>
-
-        {/* Category Filter Tabs with Item Counts */}
-        <div className="flex justify-center mb-10 px-2 overflow-x-auto no-scrollbar">
-          <div className="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-secondary/70 border border-border/80 backdrop-blur-md shadow-lg shadow-black/20">
-            {categoriesList.map((cat) => {
-              const count = getCategoryCount(cat.key);
-              const isActive = activeCategory === cat.key;
-              return (
-                <button
-                  key={cat.key}
-                  onClick={() => setActiveCategory(cat.key)}
-                  className={`relative px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                    isActive
-                      ? 'text-primary-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeCategoryPill"
-                      className="absolute inset-0 rounded-xl bg-primary shadow-md shadow-primary/25"
-                      transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                    />
-                  )}
-                  <span className="relative z-10">{cat.label}</span>
-                  <span
-                    className={`relative z-10 text-[10px] px-1.5 py-0.2 rounded-full font-mono transition-colors ${
-                      isActive
-                        ? 'bg-primary-foreground/20 text-primary-foreground'
-                        : 'bg-background/60 text-muted-foreground'
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Projects Cards Grid */}
-        <motion.div
-          layout
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewport}
-          variants={staggerContainer(0.08)}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto mb-12"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </AnimatePresence>
-        </motion.div>
-
-        {/* Minimalist GitHub Callout */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewport}
-          variants={fadeInUp}
-          className="max-w-2xl mx-auto text-center p-6 rounded-3xl border border-border/80 bg-card/60 backdrop-blur-md card-glow flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl shadow-black/30"
-        >
-          <div className="text-center sm:text-left">
-            <h4 className="text-base font-bold text-foreground">
-              Looking for more repositories?
-            </h4>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Explore 20+ open-source AI models, backend APIs, and full-stack projects on GitHub.
+            <p className="mt-2 max-w-xl text-sm text-muted-foreground">
+              Open any card for its case study — an animated architecture flow, what I built, and the code.
             </p>
           </div>
-
-          <Button
-            className="bg-primary/15 hover:bg-primary/25 text-primary border border-primary/30 rounded-xl px-5 font-bold text-xs gap-1.5 whitespace-nowrap shadow-sm hover:scale-[1.02] transition-transform"
-            asChild
+          <a
+            href={`${profile.github}?tab=repositories`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground transition-colors hover:text-primary"
           >
-            <a
-              href="https://github.com/SenthilkumaranPSK?tab=repositories"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Github size={15} />
-              View 20+ Repos
-              <ArrowUpRight size={13} />
-            </a>
-          </Button>
+            View All Projects <ArrowRight size={15} />
+          </a>
         </motion.div>
 
+        <div className="relative mt-6">
+          <button
+            onClick={() => scroll(-1)}
+            className="glass absolute -left-4 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-primary md:flex xl:-left-14"
+            aria-label="Previous projects"
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            onClick={() => scroll(1)}
+            className="glass absolute -right-4 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-primary md:flex xl:-right-14"
+            aria-label="Next projects"
+          >
+            <ChevronRight size={18} />
+          </button>
+
+          <motion.div
+            ref={track}
+            initial="hidden"
+            whileInView="visible"
+            viewport={viewport}
+            variants={staggerContainer(0.07)}
+            className="no-scrollbar -mx-4 -mb-8 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-14 pt-3 sm:-mx-6 sm:scroll-px-6 sm:px-6"
+          >
+            {list.map((p) => (
+              <Card key={p.id} p={p} onOpen={() => setOpenId(p.id)} />
+            ))}
+          </motion.div>
+        </div>
       </div>
+
+      <ProjectModal
+        project={openIndex >= 0 ? list[openIndex] : null}
+        index={Math.max(openIndex, 0)}
+        total={list.length}
+        onClose={() => setOpenId(null)}
+        onStep={step}
+      />
     </section>
   );
 };

@@ -1,233 +1,168 @@
 import { useEffect, useState } from 'react';
-import { motion, useScroll, useMotionValueEvent, useSpring, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'framer-motion';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
-import { EASE_BUTTER, tapScale } from '@/lib/motion';
+import { EASE_BUTTER } from '@/lib/motion';
 import { useLenis } from '@/hooks/use-lenis';
+import { useTheme } from '@/hooks/use-theme';
+import { profile } from '@/data/portfolio';
 
-type NavItem = { name: string; href: string };
-
-const navItems: NavItem[] = [
-  { name: 'Home', href: '/' },
-  { name: 'About', href: '#about' },
-  { name: 'Skills', href: '#skills' },
-  { name: 'Projects', href: '#projects' },
-  { name: 'Experience', href: '#experience' },
-  { name: 'Resume', href: '/resume' },
-  { name: 'Contact', href: '#contact' },
+const navItems = [
+  { name: 'Home', id: 'home' },
+  { name: 'About', id: 'about' },
+  { name: 'Projects', id: 'projects' },
+  { name: 'Skills', id: 'skills' },
+  { name: 'Experience', id: 'experience' },
+  { name: 'Achievements', id: 'achievements' },
+  { name: 'Contact', id: 'contact' },
 ];
 
-const sectionIds = navItems
-  .map((item) => item.href)
-  .filter((href) => href.startsWith('#'))
-  .map((href) => href.slice(1));
-
 const Navigation = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('home');
+  const [hidden, setHidden] = useState(false);
   const { scrollY, scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
+  const progress = useSpring(scrollYProgress, { stiffness: 220, damping: 32, restDelta: 0.001 });
   const lenis = useLenis();
+  const { theme, toggle } = useTheme();
   const location = useLocation();
-  const isHomePage = location.pathname === '/';
+  const isHome = location.pathname === '/';
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setIsScrolled(latest > 50);
+  // Hide while reading downwards, peek back on any upward scroll or when the pointer nears the top.
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setScrolled(y > 24);
+    if (y < 400) setHidden(false);
+    else if (y > prev + 6) setHidden(true);
+    else if (y < prev - 6) setHidden(false);
   });
 
   useEffect(() => {
-    if (!isHomePage) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActiveSection(entry.target.id);
-        });
-      },
-      { rootMargin: '-45% 0px -50% 0px', threshold: 0 }
-    );
-
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    elements.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, [isHomePage]);
-
-  const NavLinkContent = ({ item, isMobile = false }: { item: NavItem; isMobile?: boolean }) => {
-    const isActive = item.href === `#${activeSection}` || (item.href === '/' && isHomePage && !activeSection);
-    return (
-      <span
-        className={isMobile
-          ? `block py-4 transition-all duration-300 font-bold text-xl uppercase tracking-widest text-center ${isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'}`
-          : `nav-link text-[10px] lg:text-[11px] font-black tracking-[0.2em] cursor-pointer uppercase ${isActive ? 'active text-primary' : ''}`}
-      >
-        {item.name}
-      </span>
-    );
-  };
-
-  const NavLink = ({ item, isMobile = false }: { item: NavItem; isMobile?: boolean }) => {
-    const isInternalAnchor = item.href.startsWith('#');
-
-    const handleClick = (e: React.MouseEvent) => {
-      if (isMobile) setIsMobileMenuOpen(false);
-
-      if (isInternalAnchor) {
-        if (isHomePage) {
-          e.preventDefault();
-          const targetId = item.href.replace('#', '');
-          const el = document.getElementById(targetId);
-          if (el) {
-            const yOffset = -70;
-            const y = el.getBoundingClientRect().top + window.scrollY + yOffset;
-            if (lenis) {
-              try {
-                lenis.scrollTo(el, { offset: -70 });
-              } catch {
-                window.scrollTo({ top: y, behavior: 'smooth' });
-              }
-            } else {
-              window.scrollTo({ top: y, behavior: 'smooth' });
-            }
-          }
-        }
-      } else if (item.href === '/' && isHomePage) {
-        e.preventDefault();
-        if (lenis) {
-          try {
-            lenis.scrollTo(0);
-          } catch {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-      }
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const onMove = (e: MouseEvent) => {
+      if (e.clientY < 72) setHidden(false);
     };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => window.removeEventListener('mousemove', onMove);
+  }, []);
 
-    return (
-      <Link
-        to={isInternalAnchor && !isHomePage ? `/${item.href}` : item.href}
-        className="group"
-        onClick={handleClick}
-      >
-        <NavLinkContent item={item} isMobile={isMobile} />
-      </Link>
+  useEffect(() => {
+    if (!isHome) return;
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: '-45% 0px -50% 0px' },
     );
+    navItems.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [isHome]);
+
+  const go = (id: string) => (e: React.MouseEvent) => {
+    setOpen(false);
+    if (!isHome) return; // let the router navigate to /#id
+    e.preventDefault();
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (lenis) lenis.scrollTo(id === 'home' ? 0 : el, { offset: -80 });
+    else el.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <motion.nav
-      initial={{ y: -80, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7, ease: EASE_BUTTER }}
-      className="fixed top-0 left-0 right-0 z-50 flex justify-center p-4 md:p-6 pointer-events-none"
+    <motion.header
+      initial={{ y: -40, opacity: 0 }}
+      animate={{ y: hidden && !open ? -96 : 0, opacity: 1 }}
+      transition={{ duration: hidden ? 0.35 : 0.5, ease: EASE_BUTTER }}
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ${
+        scrolled ? 'border-b border-border/70 bg-background/75 backdrop-blur-xl' : 'bg-transparent'
+      }`}
     >
       <motion.div
+        aria-hidden="true"
         style={{ scaleX: progress }}
-        className="fixed top-0 left-0 right-0 h-[2px] bg-primary origin-left z-50 pointer-events-none"
+        className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500"
       />
-      <motion.div
-        animate={{
-          backgroundColor: isScrolled ? "hsl(var(--background) / 0.82)" : "hsl(var(--background) / 0.4)",
-          backdropFilter: isScrolled ? "blur(16px)" : "blur(8px)",
-          borderColor: isScrolled ? "hsl(var(--border) / 1)" : "hsl(var(--border) / 0.2)",
-          padding: isScrolled ? "10px 32px" : "14px 40px",
-          width: isScrolled ? "auto" : "fit-content",
-          borderRadius: "100px",
-        }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
-        className="flex items-center justify-center border shadow-2xl transition-all duration-300 pointer-events-auto"
-      >
-        <div className="flex items-center gap-6 md:gap-10 lg:gap-14">
-          {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-8 lg:gap-10">
-            {navItems.map((item) => (
-              <NavLink key={item.name} item={item} />
-            ))}
-          </div>
+      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[72px]">
+        <Link to="/#home" onClick={go('home')} className="flex items-center gap-3" aria-label="Home">
+          <span className="block leading-tight">
+            <span className="block text-base font-extrabold tracking-tight text-foreground sm:text-sm sm:font-bold">{profile.name}</span>
+            <span className="hidden text-[11px] font-medium text-muted-foreground sm:block">{profile.title}</span>
+          </span>
+        </Link>
 
-          {/* Mobile Menu Button Container */}
-          <div className="md:hidden flex items-center gap-2">
-            {!isMobileMenuOpen && (
+        <div className="glass hidden items-center gap-1 rounded-full p-1 lg:flex">
+          {navItems.map((item) => {
+            const isActive = isHome && active === item.id;
+            return (
               <Link
-                to="/"
-                onClick={(e) => {
-                  if (isHomePage) {
-                    e.preventDefault();
-                    if (lenis) lenis.scrollTo(0);
-                    else window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }
-                }}
-                className="flex items-center justify-center w-9 h-9 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 border border-border flex-shrink-0"
-                aria-label="Back to home"
+                key={item.id}
+                to={`/#${item.id}`}
+                onClick={go(item.id)}
+                className={`relative rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
+                  isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                }`}
               >
-                <span className="text-gradient text-xs font-black tracking-tight">SP</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-pill"
+                    className="absolute inset-0 rounded-full border border-primary/40 bg-card shadow-sm"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                  />
+                )}
+                <span className="relative">{item.name}</span>
               </Link>
-            )}
-            <motion.button
-              whileTap={tapScale}
-              className="text-foreground w-11 h-11 flex items-center justify-center hover:bg-white/5 rounded-full transition-colors flex-shrink-0"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={isMobileMenuOpen ? 'close' : 'open'}
-                  initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="block"
-                >
-                  {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-                </motion.span>
-              </AnimatePresence>
-            </motion.button>
-          </div>
+            );
+          })}
         </div>
-      </motion.div>
 
-      {/* Mobile Menu Backdrop */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            animate={{ opacity: 1, backdropFilter: "blur(20px)" }}
-            exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-background/60 z-[-1] flex flex-col items-center justify-center p-8 md:hidden pointer-events-auto"
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggle}
+            className="inline-flex items-center gap-2 rounded-full bg-[hsl(var(--navy))] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-primary/20 transition-transform hover:-translate-y-0.5 dark:bg-white dark:text-slate-900"
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
           >
-            <motion.div
-              initial="hidden"
-              animate="visible"
-              variants={{ visible: { transition: { staggerChildren: 0.06 } } }}
-              className="flex flex-col gap-6 items-center w-full"
-            >
-              {navItems.map((item) => (
-                <motion.div
-                  key={item.name}
-                  variants={{
-                    hidden: { opacity: 0, y: 16 },
-                    visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE_BUTTER } },
-                  }}
-                >
-                  <NavLink item={item} isMobile />
-                </motion.div>
-              ))}
-            </motion.div>
+            {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+            <span className="hidden sm:inline">{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+          </button>
+          <button
+            onClick={() => setOpen((o) => !o)}
+            className="glass inline-flex h-10 w-10 items-center justify-center rounded-full lg:hidden"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+          >
+            {open ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </div>
+      </nav>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="mx-4 mb-3 rounded-3xl border border-border bg-card/95 p-3 shadow-2xl backdrop-blur-xl lg:hidden"
+          >
+            {navItems.map((item) => (
+              <Link
+                key={item.id}
+                to={`/#${item.id}`}
+                onClick={go(item.id)}
+                className={`block rounded-2xl px-4 py-3 text-sm font-semibold ${
+                  isHome && active === item.id ? 'bg-primary/10 text-primary' : 'text-foreground'
+                }`}
+              >
+                {item.name}
+              </Link>
+            ))}
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </motion.header>
   );
 };
 
 export default Navigation;
-
-
-
-

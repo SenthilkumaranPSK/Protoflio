@@ -49,7 +49,6 @@ npm run dev
 
 - 💼 **LinkedIn**: [senthilkumaran75](https://linkedin.com/in/senthilkumaran75)
 - 🐙 **GitHub**: [SenthilkumaranPSK](https://github.com/SenthilkumaranPSK)
-- 📸 **Instagram**: [@senthil_75_](https://www.instagram.com/senthil_75_)
 - 📧 **Email**: senthil2005kumaran@gmail.com
 
 ---
