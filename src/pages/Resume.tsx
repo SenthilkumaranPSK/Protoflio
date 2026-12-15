@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Download, ExternalLink, ArrowLeft, FileText, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -5,6 +6,12 @@ import { Button } from '@/components/ui/button';
 import { fadeInUp } from '@/lib/motion';
 
 const ResumePage = () => {
+    useEffect(() => {
+        const prev = document.title;
+        document.title = 'Résumé | Senthilkumaran P — AI & Software Engineer';
+        return () => { document.title = prev; };
+    }, []);
+
     return (
         <div className="min-h-screen bg-background text-foreground flex flex-col pt-24 pb-16 px-4 md:px-8">
             <div className="max-w-6xl mx-auto w-full">

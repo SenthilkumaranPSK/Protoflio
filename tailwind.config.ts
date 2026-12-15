@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -93,6 +93,14 @@ export default {
           from: { transform: "translateX(0)" },
           to: { transform: "translateX(-50%)" },
         },
+        "marquee-x": {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-100%)" },
+        },
+        "marquee-reverse": {
+          from: { transform: "translateX(-100%)" },
+          to: { transform: "translateX(0)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -101,6 +109,10 @@ export default {
         pulse: "pulse 2s ease-in-out infinite",
         blob: "blob 12s ease-in-out infinite",
         marquee: "marquee 30s linear infinite",
+        "spin-slow": "spin 18s linear infinite",
+        "marquee-x": "marquee-x 45s linear infinite",
+        "marquee-reverse": "marquee-reverse 50s linear infinite",
+        "float-slow": "float 6s ease-in-out infinite",
       },
     },
   },

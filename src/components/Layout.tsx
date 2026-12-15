@@ -2,11 +2,8 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Navigation from './Navigation';
-import MouseGlow from './MouseGlow';
 import Footer from './Footer';
 import BackToTop from './BackToTop';
-import AmbientBackground from './AmbientBackground';
-import CustomCursor from './CustomCursor';
 import { EASE_BUTTER } from '@/lib/motion';
 import { LenisProvider, useLenis } from '@/hooks/use-lenis';
 
@@ -22,7 +19,7 @@ const ScrollManager = () => {
                 const timer = setTimeout(() => {
                     if (lenis) {
                         try {
-                            lenis.scrollTo(el, { offset: -70 });
+                            lenis.scrollTo(el, { offset: -80 });
                         } catch {
                             el.scrollIntoView({ behavior: 'smooth' });
                         }
@@ -44,9 +41,7 @@ const Layout = () => {
     return (
         <LenisProvider>
             <ScrollManager />
-            <div className="relative min-h-screen bg-background text-foreground">
-                <AmbientBackground />
-                <MouseGlow />
+            <div className="relative min-h-screen overflow-x-clip bg-background text-foreground">
                 <Navigation />
                 <main>
                     <AnimatePresence mode="wait">
@@ -63,7 +58,6 @@ const Layout = () => {
                 </main>
                 <Footer />
                 <BackToTop />
-                <CustomCursor />
             </div>
         </LenisProvider>
     );

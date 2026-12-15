@@ -23,7 +23,7 @@ const BackToTop = () => {
           whileHover={{ y: -3, transition: spring }}
           whileTap={tapScale}
           onClick={() => (lenis ? lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' }))}
-          className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 p-3 rounded-full bg-background/80 backdrop-blur-xl border border-primary/30 text-primary shadow-2xl shadow-black/50 hover:border-primary/60 hover:shadow-primary/20 transition-colors"
+          className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 p-3 rounded-full bg-card/80 backdrop-blur-xl border border-primary/30 text-primary shadow-2xl shadow-primary/20 hover:border-primary/60 hover:shadow-primary/20 transition-colors"
           aria-label="Back to top"
         >
           <ArrowUp size={20} />

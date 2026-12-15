@@ -18,8 +18,8 @@ export const springSnappy: Transition = {
 
 export const tapScale = { scale: 0.96 };
 
-/** Fires once an element has scrolled up into roughly the lower third of the viewport. */
-export const viewport = { once: true, margin: '0px 0px -33% 0px' };
+/** Fires once an element is ~10% into the viewport. */
+export const viewport = { once: true, margin: '0px 0px -10% 0px' };
 
 export const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 24 },

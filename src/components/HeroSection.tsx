@@ -1,249 +1,181 @@
-import { type ReactNode, type MouseEvent as ReactMouseEvent, useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
-import { ArrowDown, Github, Linkedin, Mail, FileText, Sparkles, BookOpen, CheckCircle2, Code2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { Button } from './ui/button';
-import { fadeInUp, scaleIn, springSnappy, staggerContainer, tapScale } from '@/lib/motion';
-import { gsap, SplitText, prefersReducedMotion } from '@/lib/gsap';
-import { useGSAP } from '@gsap/react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, Award, FileText, Github, Linkedin, Mail, Play } from 'lucide-react';
+import { EASE_BUTTER, fadeInUp, staggerContainer } from '@/lib/motion';
+import { profile, projects } from '@/data/portfolio';
+import HeroScene from './hero/HeroScene';
+import NeuralField from './hero/NeuralField';
+import { useRotate } from '@/hooks/use-fx';
 
-/** Subtly pulls toward the cursor within its bounds, springs back on leave. */
-const Magnetic = ({ children, strength = 0.35 }: { children: ReactNode; strength?: number }) => {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 150, damping: 15, mass: 0.4 });
-  const springY = useSpring(y, { stiffness: 150, damping: 15, mass: 0.4 });
+const building = [
+  { what: 'Hybrid RAG', how: 'dense + BM25 → cross-encoder' },
+  { what: 'MCP agents', how: 'Google ADK · tool calling' },
+  { what: 'Multi-agent systems', how: 'local LLMs on Ollama' },
+  { what: 'Production billing', how: 'GST in integer paise' },
+  { what: 'Vision benchmarks', how: 'U-Net vs watershed' },
+];
 
-  const handleMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    x.set((e.clientX - rect.left - rect.width / 2) * strength);
-    y.set((e.clientY - rect.top - rect.height / 2) * strength);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  return (
-    <motion.div style={{ x: springX, y: springY }} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
-      {children}
-    </motion.div>
-  );
-};
+const Swoosh = () => (
+  <svg viewBox="0 0 220 24" className="absolute -bottom-3 left-[52%] hidden h-5 w-40 sm:block" aria-hidden="true">
+    <defs>
+      <linearGradient id="swoosh" x1="0" x2="1">
+        <stop offset="0" stopColor="#3b6bff" />
+        <stop offset="1" stopColor="#a24bff" />
+      </linearGradient>
+    </defs>
+    <path d="M4 16 C 60 4, 140 2, 216 10" stroke="url(#swoosh)" strokeWidth="5" fill="none" strokeLinecap="round" />
+    <path d="M30 21 C 80 12, 150 11, 200 16" stroke="url(#swoosh)" strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.6" />
+  </svg>
+);
 
 const HeroSection = () => {
-  const heroRef = useRef<HTMLDivElement>(null);
-  const h1Ref = useRef<HTMLHeadingElement>(null);
-  const [headlineReady, setHeadlineReady] = useState(false);
-
-  useGSAP(
-    () => {
-      const h1 = h1Ref.current;
-      if (!h1) return;
-
-      if (prefersReducedMotion()) {
-        gsap.set(h1, { opacity: 1 });
-        setHeadlineReady(true);
-        return;
-      }
-
-      let split: SplitText | undefined;
-
-      document.fonts.ready.then(() => {
-        if (!h1Ref.current) return;
-        split = SplitText.create(h1Ref.current, {
-          type: 'lines',
-          mask: 'lines',
-          linesClass: 'hero-line',
-        });
-
-        gsap.set(h1Ref.current, { opacity: 1 });
-        gsap
-          .timeline()
-          .from(split.lines, {
-            yPercent: 110,
-            stagger: 0.08,
-            duration: 0.9,
-            ease: 'power4.out',
-          })
-          .add(() => setHeadlineReady(true), '-=0.3');
-      });
-
-      return () => split?.revert();
-    },
-    { scope: heroRef }
-  );
-
-  const metrics = [
-    { icon: CheckCircle2, label: 'Production Shipped', val: '4+ Systems' },
-    { icon: BookOpen, label: 'Published Paper', val: '1st Author (IJIRT)' },
-    { icon: Sparkles, label: 'B.Tech Graduate', val: '7.85 CGPA' },
-    { icon: Code2, label: 'GitHub Repos', val: '20+ Projects' },
-  ];
+  const demo = projects.find((p) => p.live);
+  const now = useRotate(building.length);
+  const [wide, setWide] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const on = () => setWide(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
 
   return (
-    <section ref={heroRef} id="home" className="relative min-h-[85vh] flex items-center justify-center overflow-hidden pt-28 pb-14 md:pt-36 md:pb-20">
-      {/* Subtle Gradient Overlays */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background z-1 pointer-events-none" />
+    <section id="home" className="relative overflow-hidden pb-12 pt-28 sm:pt-32 lg:pb-14">
+      <NeuralField className="absolute inset-0 h-full w-full" />
+      <div className="relative lg:flex lg:min-h-[640px] lg:items-center">
+      {/* soft ambient light */}
+      <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-10 h-[28rem] w-[28rem] rounded-full bg-[hsl(222_95%_70%/0.25)] blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-40 h-[30rem] w-[30rem] rounded-full bg-[hsl(276_85%_70%/0.2)] blur-3xl" />
+      {/* fade the hero glow into the page so it never ends in a hard line */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-background" />
 
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
-        <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
-          
-          {/* Availability Status Badge */}
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={fadeInUp}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-primary/30 bg-primary/10 backdrop-blur-md mb-6 shadow-sm"
-          >
+      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6">
+        <motion.div initial="hidden" animate="visible" variants={staggerContainer(0.1)} className="relative z-10 lg:max-w-[40rem]">
+          <motion.span variants={fadeInUp} className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-foreground">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
-            <span className="text-xs font-semibold tracking-wide text-foreground/90">
-              Available for Applied AI &amp; Software Engineering Roles
+            Available for exciting opportunities
+          </motion.span>
+
+          <motion.h1
+            variants={fadeInUp}
+            className="mt-6 text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-6xl lg:text-[3.4rem] xl:text-[4rem]"
+          >
+            <span className="block text-[0.62em] font-bold text-muted-foreground">Hi, I'm</span>
+            <span className="flex items-center gap-3">
+              <span className="text-gradient">Senthil</span>
+              <motion.span
+                aria-hidden="true"
+                className="inline-block origin-[70%_80%] text-[0.8em]"
+                animate={{ rotate: [0, 18, -8, 18, -4, 12, 0, 0] }}
+                transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 1.6, ease: 'easeInOut' }}
+              >
+                👋
+              </motion.span>
+            </span>
+            <span className="relative mt-2 inline-block text-[0.55em] font-bold leading-tight">
+              AI &amp; Software Engineer
+              <Swoosh />
+            </span>
+          </motion.h1>
+
+          <motion.p variants={fadeInUp} className="mt-7 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
+            I'm {profile.name} — I build AI that's measured, not guessed: retrieval that earns its accuracy,
+            MCP-connected agents, and software that runs in production.
+          </motion.p>
+
+          <motion.div variants={fadeInUp} className="mt-5 flex items-center gap-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Now shipping</span>
+            <span className="h-px w-6 bg-gradient-to-r from-primary to-transparent" />
+            <span className="relative h-11 flex-1 overflow-hidden" aria-live="polite">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={now}
+                  initial={{ y: '100%', opacity: 0, filter: 'blur(4px)' }}
+                  animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
+                  exit={{ y: '-100%', opacity: 0, filter: 'blur(4px)' }}
+                  transition={{ duration: 0.55, ease: EASE_BUTTER }}
+                  className="absolute inset-0 flex flex-col justify-center"
+                >
+                  <span className="text-base font-bold leading-tight text-foreground">{building[now].what}</span>
+                  <span className="font-mono text-[11px] leading-tight text-primary">{building[now].how}</span>
+                </motion.span>
+              </AnimatePresence>
             </span>
           </motion.div>
 
-          {/* Main Headline */}
-          <h1
-            ref={h1Ref}
-            style={{ opacity: 0 }}
-            className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-black mb-5 tracking-tighter"
-          >
-            Senthil<span className="text-gradient-animated">kumaran</span>&nbsp;P
-          </h1>
-
-          <motion.div
-            initial="hidden"
-            animate={headlineReady ? 'visible' : 'hidden'}
-            variants={staggerContainer(0.1)}
-            className="w-full flex flex-col items-center"
-          >
-            <motion.p
-              variants={fadeInUp}
-              className="text-base sm:text-lg md:text-xl text-muted-foreground mb-8 font-medium leading-relaxed max-w-2xl"
-            >
-              <span className="text-foreground font-semibold">Applied AI &amp; Software Engineer</span> specializing in{' '}
-              <span className="text-foreground font-semibold">Generative AI, Multi-Agent Systems, RAG</span>, and robust{' '}
-              <span className="text-foreground font-semibold">Full-Stack Architectures</span> shipped to production.
-            </motion.p>
-
-            {/* Quick Metrics Ribbon */}
-            <motion.div
-              variants={fadeInUp}
-              className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 w-full max-w-3xl mb-8"
-            >
-              {metrics.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="p-3 rounded-2xl border border-border/80 bg-card/50 backdrop-blur-sm card-glow text-center hover:border-primary/40 transition-colors"
-                >
-                  <div className="flex items-center justify-center gap-1.5 text-primary mb-0.5">
-                    <item.icon size={14} />
-                    <span className="text-xs sm:text-sm font-bold text-foreground truncate">{item.val}</span>
-                  </div>
-                  <p className="text-[10px] sm:text-[11px] text-muted-foreground font-medium truncate">{item.label}</p>
-                </div>
-              ))}
-            </motion.div>
-
-            {/* CTA Buttons */}
-            <motion.div
-              variants={fadeInUp}
-              className="flex flex-wrap gap-3 sm:gap-4 justify-center mb-8"
-            >
-              <Magnetic>
-                <motion.div whileHover={{ scale: 1.03 }} whileTap={tapScale} transition={springSnappy}>
-                  <Button
-                    size="lg"
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-7 py-5 text-sm sm:text-base rounded-xl transition-shadow hover:shadow-[0_0_30px_rgba(var(--primary),0.3)] shadow-lg shadow-primary/20"
-                    asChild
-                  >
-                    <a href="#projects">Explore Projects</a>
-                  </Button>
-                </motion.div>
-              </Magnetic>
-
-              <Magnetic>
-                <motion.div whileHover={{ scale: 1.03 }} whileTap={tapScale} transition={springSnappy}>
-                  <Button
-                    size="lg"
-                    variant="outline"
-                    className="border-primary/30 hover:bg-primary/10 font-bold px-7 py-5 text-sm sm:text-base rounded-xl transition-colors gap-2"
-                    asChild
-                  >
-                    <Link to="/resume">
-                      <FileText size={17} />
-                      Resume
-                    </Link>
-                  </Button>
-                </motion.div>
-              </Magnetic>
-
-              <Magnetic>
-                <motion.div whileHover={{ scale: 1.03 }} whileTap={tapScale} transition={springSnappy}>
-                  <Button
-                    size="lg"
-                    variant="ghost"
-                    className="hover:bg-secondary font-bold px-5 py-5 text-sm sm:text-base rounded-xl transition-colors"
-                    asChild
-                  >
-                    <a href="#contact">Get In Touch</a>
-                  </Button>
-                </motion.div>
-              </Magnetic>
-            </motion.div>
-
-            {/* Social Channels */}
-            <motion.div
-              variants={fadeInUp}
-              className="flex items-center justify-center gap-6 pt-2"
-            >
-              {[
-                { icon: Linkedin, href: "https://linkedin.com/in/senthilkumaran75", label: "LinkedIn" },
-                { icon: Github, href: "https://github.com/SenthilkumaranPSK", label: "GitHub" },
-                { icon: Mail, href: "mailto:senthil2005kumaran@gmail.com", label: "Email" },
-              ].map((social, idx) => (
-                <a
-                  key={idx}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors font-medium"
-                  aria-label={`Visit my ${social.label}`}
-                >
-                  <social.icon size={15} />
-                  <span>{social.label}</span>
-                </a>
-              ))}
-            </motion.div>
+          <motion.div variants={fadeInUp} className="mt-7 flex flex-wrap items-center gap-3">
+            <a href="#projects" className="btn-gradient">
+              Explore My Projects <ArrowRight size={16} />
+            </a>
+            {demo?.live && (
+              <a href={demo.live} target="_blank" rel="noopener noreferrer" className="btn-outline">
+                <Play size={14} className="fill-current" /> Watch Demo
+              </a>
+            )}
+            <a href="/resume" className="btn-outline">
+              <FileText size={14} /> Resume
+            </a>
           </motion.div>
-        </div>
+
+          <motion.div variants={fadeInUp} className="mt-8 flex items-center gap-3">
+            <div className="flex -space-x-2">
+              {['G', 'AWS', 'IIT'].map((t, i) => (
+                <span
+                  key={t}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-background text-[9px] font-bold text-white"
+                  style={{ background: ['#4285f4', '#ff9900', '#6a4bff'][i] }}
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <Award size={14} className="text-primary" />
+              National shortlist · Google Agentic AI Day 2025
+            </p>
+          </motion.div>
+
+          <motion.div variants={fadeInUp} className="mt-5 flex items-center gap-2">
+            <span className="mr-1 text-xs font-medium text-muted-foreground">Find me on</span>
+            {[
+              { icon: Github, href: profile.github, label: 'GitHub' },
+              { icon: Linkedin, href: profile.linkedin, label: 'LinkedIn' },
+              { icon: Mail, href: `mailto:${profile.email}`, label: 'Email' },
+            ].map(({ icon: Icon, href, label }) => (
+              <a
+                key={label}
+                href={href}
+                target={href.startsWith('http') ? '_blank' : undefined}
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="glass flex h-9 w-9 items-center justify-center rounded-xl text-foreground transition-all hover:-translate-y-0.5 hover:text-primary"
+              >
+                <Icon size={16} />
+              </a>
+            ))}
+          </motion.div>
+        </motion.div>
+
       </div>
 
-      {/* Scroll indicator */}
-      <motion.div
-        variants={scaleIn}
-        initial="hidden"
-        animate="visible"
-        className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 cursor-pointer z-10"
-      >
+      {/* the workspace scene is desktop-only: on phones/tablets it would just stack under the text */}
+      {wide && (
         <motion.div
-          animate={{ y: [0, 5, 0] }}
-          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-          className="flex flex-col items-center gap-1"
+          initial={{ opacity: 0, scale: 1.03 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.2, ease: EASE_BUTTER, delay: 0.1 }}
+          className="absolute -top-32 bottom-0 right-0 w-[62%]"
         >
-          <span className="text-[10px] uppercase tracking-widest text-muted-foreground/80 font-bold">Explore</span>
-          <a href="#about" className="text-primary/70 hover:text-primary transition-colors">
-            <ArrowDown size={15} />
-          </a>
+          <HeroScene />
         </motion.div>
-      </motion.div>
+      )}
+      </div>
+
     </section>
   );
 };
 
 export default HeroSection;
-
