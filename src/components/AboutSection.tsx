@@ -63,8 +63,8 @@ const Stat = ({ to, suffix = '', label, delay }: { to: number; suffix?: string; 
 };
 
 const badges = [
-  { icon: MapPin, text: profile.location, pos: '-left-3 top-[22%] sm:-left-8' },
-  { icon: GraduationCap, text: 'B.Tech AI & DS · 2026', pos: '-right-3 top-[58%] sm:-right-10' },
+  { icon: MapPin, text: profile.location, pos: '-left-3 top-[60%] sm:-left-8' },
+  { icon: GraduationCap, text: 'B.Tech AI & DS · 2026', pos: '-right-3 top-[76%] sm:-right-10' },
 ];
 
 const stats = [
@@ -73,6 +73,48 @@ const stats = [
   { to: 18, label: 'migrations, zero data lost' },
   { to: 1, suffix: 'st', label: 'author, IJIRT paper' },
 ];
+
+/** Caveat signature that types itself out, holds, erases and repeats while visible. */
+const Signature = ({ text }: { text: string }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { margin: '-10% 0px' });
+  const [n, setN] = useState(prefersReduced() ? text.length : 0);
+
+  useEffect(() => {
+    if (!inView || prefersReduced()) return;
+    let i = 0;
+    let dir = 1;
+    let t: ReturnType<typeof setTimeout>;
+    const step = () => {
+      i += dir;
+      setN(i);
+      let wait = dir > 0 ? 140 : 70; // write slower than erase
+      if (i >= text.length) {
+        dir = -1;
+        wait = 2600; // hold the full signature
+      } else if (i <= 0) {
+        dir = 1;
+        wait = 600;
+      }
+      t = setTimeout(step, wait);
+    };
+    t = setTimeout(step, 500);
+    return () => {
+      clearTimeout(t);
+    };
+  }, [inView, text]);
+
+  return (
+    <span ref={ref} aria-hidden="true" className="relative inline-block">
+      {/* reserves the full width so the typing doesn't shift the centering */}
+      <span className="invisible">{text}</span>
+      <span className="absolute inset-y-0 left-0 flex items-center">
+        {text.slice(0, n)}
+        <span className="ml-1 inline-block h-[0.7em] w-[3px] animate-[caret_1s_steps(1)_infinite] rounded-full bg-primary" />
+      </span>
+    </span>
+  );
+};
 
 const AboutSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -112,17 +154,13 @@ const AboutSection = () => {
             </div>
           </motion.div>
 
-          {/* signature */}
-          <motion.p
-            aria-hidden="true"
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.8, duration: 0.6 }}
+          {/* signature: written, held, erased, written again */}
+          <p
+            aria-label={profile.name}
             className="absolute -bottom-7 left-1/2 -translate-x-1/2 -rotate-6 whitespace-nowrap font-['Caveat'] text-5xl font-bold text-primary"
           >
-            Senthil
-          </motion.p>
+            <Signature text="Senthil" />
+          </p>
 
           {/* fact badges */}
           {badges.map((b, i) => (
