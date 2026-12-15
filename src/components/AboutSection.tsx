@@ -157,7 +157,7 @@ const AboutSection = () => {
           {/* signature: written, held, erased, written again */}
           <p
             aria-label={profile.name}
-            className="absolute -bottom-7 left-1/2 -translate-x-1/2 -rotate-6 whitespace-nowrap font-['Caveat'] text-5xl font-bold text-primary"
+            className="absolute -bottom-8 -right-3 -rotate-6 whitespace-nowrap sm:-right-8 font-['Caveat'] text-5xl font-bold text-primary"
           >
             <Signature text="Senthil" />
           </p>
