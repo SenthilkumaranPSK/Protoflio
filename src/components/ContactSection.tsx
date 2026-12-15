@@ -17,7 +17,7 @@ const socials = [
 ];
 
 const Envelope = () => (
-  <svg viewBox="0 0 200 150" className="h-full w-full drop-shadow-[0_20px_40px_rgba(90,110,255,0.55)]" aria-hidden="true">
+  <svg viewBox="0 0 200 150" className="h-full w-full drop-shadow-[0_18px_28px_rgba(0,0,0,0.35)]" aria-hidden="true">
     <defs>
       <linearGradient id="env" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#7aa2ff" />
@@ -52,7 +52,7 @@ const ContactForm = ({ onDone }: { onDone: () => void }) => {
         body: JSON.stringify({ ...form, _subject: `New portfolio message from ${form.name}` }),
       });
       if (!res.ok) throw new Error('Form submission failed');
-      toast({ title: 'Message sent!', description: "Thanks for reaching out — I'll reply within 24 hours." });
+      toast({ title: 'Message sent', description: "Thanks for reaching out — I'll reply within 24 hours." });
       setForm({ name: '', email: '', message: '' });
       onDone();
     } catch {
@@ -125,15 +125,13 @@ const ContactSection = () => {
           />
         ))}
       </svg>
-      <div aria-hidden="true" className="absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-blue-600/30 blur-3xl" />
-      <div aria-hidden="true" className="absolute right-10 top-24 h-64 w-64 rounded-full bg-violet-600/25 blur-3xl" />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-16 pt-32 sm:px-6 lg:grid-cols-[1.2fr_0.8fr_auto]">
         <motion.div initial="hidden" whileInView="visible" viewport={viewport} variants={staggerContainer(0.1)}>
-          <motion.h2 variants={fadeInUp} className="text-3xl font-extrabold leading-tight tracking-tight sm:text-[2.6rem]">
+          <motion.h2 variants={fadeInUp} className="text-3xl font-bold leading-tight tracking-tight sm:text-[2.6rem]">
             Let's Build Something
             <br />
-            Intelligent Together!
+            Together
           </motion.h2>
           <motion.p variants={fadeInUp} className="mt-4 max-w-md text-slate-300">
             Open to Applied AI, backend and full-stack roles, and client work. Have a project in mind? I'd love to hear
@@ -161,8 +159,6 @@ const ContactSection = () => {
         </motion.div>
 
         <motion.div
-          animate={{ y: [0, -12, 0], rotate: [0, 3, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
           className="mx-auto hidden w-48 lg:block"
         >
           <Envelope />

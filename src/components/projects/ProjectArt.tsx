@@ -106,7 +106,7 @@ const map: Record<Kind, () => JSX.Element> = {
 const ProjectArt = ({ kind }: { kind: Kind }) => {
   const Art = map[kind];
   return (
-    <svg viewBox="0 0 200 120" className="h-full w-full drop-shadow-[0_0_10px_rgba(90,160,255,0.55)]" aria-hidden="true">
+    <svg viewBox="0 0 200 120" className="h-full w-full drop-shadow-[0_8px_14px_rgba(0,0,0,0.3)]" aria-hidden="true">
       <defs>
         <linearGradient id="pa-bar" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#8fd0ff" />

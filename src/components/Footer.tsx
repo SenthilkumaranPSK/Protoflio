@@ -1,4 +1,3 @@
-import { Heart } from 'lucide-react';
 import { profile } from '@/data/portfolio';
 
 const Footer = () => (
@@ -12,7 +11,7 @@ const Footer = () => (
         </span>
       </div>
       <p className="flex items-center gap-1.5 text-sm text-slate-300">
-        <Heart size={14} className="fill-violet-400 text-violet-400" /> Dream Bigger. Build Better.
+        Designed and built in Salem, Tamil Nadu
         <span className="ml-2 text-slate-500">© {new Date().getFullYear()}</span>
       </p>
     </div>

@@ -53,15 +53,14 @@ const HeroSection = () => {
         <motion.div initial="hidden" animate="visible" variants={staggerContainer(0.1)} className="relative z-10 lg:max-w-[40rem]">
           <motion.span variants={fadeInUp} className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-foreground">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
-            Available for exciting opportunities
+            Open to AI & software roles · 2026
           </motion.span>
 
           <motion.h1
             variants={fadeInUp}
-            className="mt-6 text-[2.6rem] font-extrabold leading-[1.05] tracking-tight text-foreground sm:text-6xl lg:text-[3.4rem] xl:text-[4rem]"
+            className="mt-6 text-[2.6rem] font-bold leading-[1.05] tracking-tight text-foreground sm:text-6xl lg:text-[3.4rem] xl:text-[4rem]"
           >
             <span className="block text-[0.62em] font-bold text-muted-foreground">Hi, I'm</span>
             <span className="flex items-center gap-3">
@@ -87,7 +86,7 @@ const HeroSection = () => {
           </motion.p>
 
           <motion.div variants={fadeInUp} className="mt-5 flex items-center gap-3">
-            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Now shipping</span>
+            <span className="text-xs font-semibold text-muted-foreground">Now shipping</span>
             <span className="h-px w-6 bg-gradient-to-r from-primary to-transparent" />
             <span className="relative h-11 flex-1 overflow-hidden" aria-live="polite">
               <AnimatePresence mode="popLayout" initial={false}>
@@ -151,7 +150,7 @@ const HeroSection = () => {
                 target={href.startsWith('http') ? '_blank' : undefined}
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="glass flex h-9 w-9 items-center justify-center rounded-xl text-foreground transition-all hover:-translate-y-0.5 hover:text-primary"
+                className="glass flex h-9 w-9 items-center justify-center rounded-xl text-foreground transition-colors hover:text-primary"
               >
                 <Icon size={16} />
               </a>

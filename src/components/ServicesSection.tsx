@@ -124,14 +124,13 @@ const ServicesSection = () => {
 
   return (
     <section id="services" className="relative overflow-hidden py-16 lg:py-24">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-20 h-[30rem] w-[30rem] rounded-full bg-[hsl(250_90%_70%/0.15)] blur-3xl" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <motion.div initial="hidden" whileInView="visible" viewport={viewport} variants={staggerContainer(0.1)} className="max-w-2xl">
           <motion.span variants={fadeInUp} className="eyebrow">
             Work With Me
           </motion.span>
           <motion.h2 variants={fadeInUp} className="section-title">
-            What Can I Build <span className="text-gradient">for You?</span>
+            What Can I Build <span className="text-primary">for You?</span>
           </motion.h2>
           <motion.p variants={fadeInUp} className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
             Pick what you need — I'll draw up how I'd build it, and show the shipped work that proves I can.
@@ -176,7 +175,7 @@ const ServicesSection = () => {
                     <x.icon size={20} />
                   </span>
                   <span className="relative text-sm font-bold leading-snug">{x.title}</span>
-                  <span className={`relative mt-auto hidden items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] lg:flex ${on ? 'text-sky-100' : 'text-muted-foreground'}`}>
+                  <span className={`relative mt-auto hidden items-center gap-1 font-mono text-[11px] lg:flex ${on ? 'text-sky-100' : 'text-muted-foreground'}`}>
                     {x.short} <ArrowRight size={11} className={on ? 'translate-x-0.5' : ''} />
                   </span>
                 </motion.button>
@@ -189,14 +188,13 @@ const ServicesSection = () => {
             <div
               id="blueprint"
               role="tabpanel"
-              className="relative min-h-[55rem] overflow-hidden rounded-3xl border border-white/10 bg-[hsl(228_70%_14%)] p-5 sm:min-h-[40rem] lg:min-h-[38rem] text-white shadow-[0_40px_90px_-40px_hsl(233_88%_30%/0.9)] sm:p-7"
+              className="relative min-h-[55rem] overflow-hidden rounded-3xl border border-white/10 bg-[hsl(228_70%_14%)] p-5 sm:min-h-[40rem] lg:min-h-[38rem] text-white shadow-[0_24px_60px_-32px_rgb(15_23_42/0.55)] sm:p-7"
             >
               {/* blueprint grid + corner marks */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(147,197,253,0.10)_1px,transparent_1px),linear-gradient(90deg,rgba(147,197,253,0.10)_1px,transparent_1px),linear-gradient(rgba(147,197,253,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(147,197,253,0.05)_1px,transparent_1px)] [background-size:60px_60px,60px_60px,12px_12px,12px_12px]"
               />
-              <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-violet-500/25 blur-3xl" />
               {['left-3 top-3 border-l border-t', 'right-3 top-3 border-r border-t', 'bottom-3 left-3 border-b border-l', 'bottom-3 right-3 border-b border-r'].map((c) => (
                 <span key={c} aria-hidden="true" className={`absolute h-4 w-4 border-sky-300/60 ${c}`} />
               ))}
@@ -210,18 +208,18 @@ const ServicesSection = () => {
                   variants={staggerContainer(0.07)}
                   className="relative"
                 >
-                  <motion.div variants={fadeInUp} className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-sky-300/80">
+                  <motion.div variants={fadeInUp} className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-sky-300/80">
                     <span>Blueprint</span>
                     <span className="text-sky-300/40">/</span>
                     <span>No. {String(sel + 1).padStart(2, '0')}</span>
                     <span className="ml-auto rounded border border-sky-300/30 px-1.5 py-0.5 tracking-normal text-sky-200">{n.short}</span>
                   </motion.div>
-                  <motion.h3 variants={fadeInUp} className="mt-3 text-2xl font-extrabold leading-tight sm:text-[1.75rem]">
+                  <motion.h3 variants={fadeInUp} className="mt-3 text-2xl font-bold leading-tight sm:text-[1.75rem]">
                     {n.title}
                   </motion.h3>
 
                   {/* deliverables */}
-                  <motion.p variants={fadeInUp} className="mt-5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">
+                  <motion.p variants={fadeInUp} className="mt-5 font-mono text-[11px] font-bold text-sky-300">
                     You get
                   </motion.p>
                   <ul className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -234,7 +232,7 @@ const ServicesSection = () => {
                   </ul>
 
                   {/* plan */}
-                  <motion.p variants={fadeInUp} className="mt-6 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">
+                  <motion.p variants={fadeInUp} className="mt-6 font-mono text-[11px] font-bold text-sky-300">
                     The plan
                   </motion.p>
                   <motion.div variants={fadeInUp} className="relative mt-3">
@@ -253,7 +251,7 @@ const ServicesSection = () => {
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
                             transition={{ delay: 0.35 + i * 0.32, type: 'spring', stiffness: 400, damping: 18 }}
-                            className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-violet-500 font-mono text-[10px] font-bold text-white ring-4 ring-[hsl(228_70%_14%)]"
+                            className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-violet-500 font-mono text-[11px] font-bold text-white ring-4 ring-[hsl(228_70%_14%)]"
                           >
                             {i + 1}
                           </motion.span>
@@ -267,7 +265,7 @@ const ServicesSection = () => {
                   {/* stack + proof */}
                   <motion.div variants={fadeInUp} className="mt-6 grid gap-5 border-t border-white/10 pt-5 sm:grid-cols-2">
                     <div>
-                      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">Built with</p>
+                      <p className="font-mono text-[11px] font-bold text-sky-300">Built with</p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {n.stack.map((name) => {
                           const tech = techByName(name);
@@ -281,7 +279,7 @@ const ServicesSection = () => {
                       </div>
                     </div>
                     <div>
-                      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-sky-300">Proof — already shipped</p>
+                      <p className="font-mono text-[11px] font-bold text-sky-300">Proof — already shipped</p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {n.proof.map((pr) => {
                           const p = pr.id ? projects.find((x) => x.id === pr.id) : undefined;

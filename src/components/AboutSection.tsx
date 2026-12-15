@@ -36,7 +36,7 @@ const Word = ({ t, i, n, progress }: { t: Token; i: number; n: number; progress:
   const start = i / n;
   const opacity = useTransform(progress, [start, start + 1.5 / n], [0.14, 1]);
   return (
-    <motion.span style={{ opacity }} className={t.hl ? 'text-gradient' : 'text-foreground'}>
+    <motion.span style={{ opacity }} className={t.hl ? 'text-primary' : 'text-foreground'}>
       {t.word}{' '}
     </motion.span>
   );
@@ -53,9 +53,9 @@ const Stat = ({ to, suffix = '', label, delay }: { to: number; suffix?: string; 
   }, [inView, to, delay]);
   return (
     <div ref={ref} className="min-w-0">
-      <p className="text-3xl font-extrabold tabular-nums tracking-tight text-foreground sm:text-4xl">
+      <p className="text-3xl font-bold tabular-nums tracking-tight text-foreground sm:text-4xl">
         {Math.round(v)}
-        <span className="text-gradient">{suffix}</span>
+        <span className="text-primary">{suffix}</span>
       </p>
       <p className="mt-1 text-xs font-medium leading-snug text-muted-foreground">{label}</p>
     </div>
@@ -145,7 +145,6 @@ const AboutSection = () => {
             className="absolute -right-2 top-6 flex items-center gap-1.5 rounded-full bg-[hsl(234_60%_12%/0.92)] px-3 py-1.5 text-[11px] font-bold text-white shadow-lg"
           >
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
             Open to work
@@ -160,7 +159,7 @@ const AboutSection = () => {
           <p ref={textRef} className="mt-4 text-[1.5rem] font-bold leading-[1.32] tracking-tight sm:text-3xl lg:text-[2.1rem]">
             {reduced
               ? tokens.map((t, i) => (
-                  <span key={i} className={t.hl ? 'text-gradient' : 'text-foreground'}>
+                  <span key={i} className={t.hl ? 'text-primary' : 'text-foreground'}>
                     {t.word}{' '}
                   </span>
                 ))

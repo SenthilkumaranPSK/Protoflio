@@ -45,7 +45,7 @@ export const RetrievalDemo = () => {
           <span className="truncate text-foreground">{query}</span>
           {tick >= 1 && <span className="ml-auto shrink-0 rounded-md bg-primary/10 px-1.5 text-[9px] font-bold text-primary">rewritten</span>}
         </div>
-        <div className="mt-3 flex gap-2 font-mono text-[9px] font-bold uppercase tracking-wider">
+        <div className="mt-3 flex gap-2 font-mono text-[10px] font-semibold">
           <span className={`rounded-md px-2 py-0.5 transition-colors ${tick >= 1 ? 'bg-sky-500/15 text-sky-600 dark:text-sky-300' : 'text-muted-foreground'}`}>dense · chroma</span>
           <span className={`rounded-md px-2 py-0.5 transition-colors ${tick >= 1 ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300' : 'text-muted-foreground'}`}>sparse · bm25</span>
           <span className={`ml-auto rounded-md px-2 py-0.5 transition-colors ${tick >= 3 ? 'bg-violet-500/15 text-violet-600 dark:text-violet-300' : 'text-muted-foreground'}`}>cross-encoder</span>
@@ -206,7 +206,7 @@ export const DataDemo = () => {
         <div className="flex items-end justify-between">
           <div>
             <p className="font-mono text-[10px] text-muted-foreground">prisma migrate deploy</p>
-            <p className="text-3xl font-extrabold tabular-nums text-foreground">{String(n).padStart(3, '0')}</p>
+            <p className="text-3xl font-bold tabular-nums text-foreground">{String(n).padStart(3, '0')}</p>
           </div>
           <p className="rounded-md bg-emerald-500/10 px-2 py-1 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-300">rows lost: 0</p>
         </div>
@@ -244,7 +244,7 @@ export const CiDemo = () => {
                 </span>
                 <span className={done || run ? 'font-semibold text-foreground' : 'text-muted-foreground'}>{s}</span>
                 <span className="ml-auto h-1 w-16 overflow-hidden rounded-full bg-muted">
-                  <span className={`block h-full rounded-full bg-emerald-500 transition-all duration-700 ${done ? 'w-full' : run ? 'w-1/2' : 'w-0'}`} />
+                  <span className={`block h-full rounded-full bg-emerald-500 transition-[width] duration-700 ${done ? 'w-full' : run ? 'w-1/2' : 'w-0'}`} />
                 </span>
               </li>
             );

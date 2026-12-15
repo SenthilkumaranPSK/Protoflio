@@ -32,10 +32,10 @@ const ResumePage = () => {
                         </Button>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-foreground">
+                                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                                     Resume
                                 </h1>
-                                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
                                     <Sparkles size={10} />
                                     Latest
                                 </span>

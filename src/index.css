@@ -132,24 +132,24 @@
   }
 
   .section-title {
-    @apply mt-2 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl;
+    @apply mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl;
   }
 
   .btn-gradient {
-    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition-all duration-300;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition-[transform,box-shadow,background-position] duration-300;
     background-image: linear-gradient(100deg, hsl(222 95% 55%), hsl(250 90% 60%), hsl(276 85% 60%));
     background-size: 160% 100%;
-    box-shadow: 0 10px 30px -10px hsl(248 90% 58% / 0.7);
+    box-shadow: 0 8px 20px -10px hsl(232 50% 20% / 0.45);
   }
 
   .btn-gradient:hover {
     background-position: 100% 0;
-    transform: translateY(-2px);
-    box-shadow: 0 16px 36px -12px hsl(248 90% 58% / 0.85);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -10px hsl(232 50% 20% / 0.5);
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold text-foreground transition-all duration-300;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold text-foreground transition-[transform,color,border-color] duration-300;
     border-color: hsl(var(--primary) / 0.35);
     background: hsl(var(--glass) / 0.7);
   }
@@ -157,7 +157,7 @@
   .btn-outline:hover {
     border-color: hsl(var(--primary));
     color: hsl(var(--primary));
-    transform: translateY(-2px);
+    transform: translateY(-1px);
   }
 
   .ink-card {

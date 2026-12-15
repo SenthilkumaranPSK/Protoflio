@@ -58,15 +58,15 @@ const HeroScene = () => (
 
     {/* floating glass data panels */}
     <motion.div {...float(0)} className="absolute left-[14%] top-[20%] hidden w-[clamp(11rem,18vw,14rem)] rounded-2xl border border-sky-200/40 bg-[hsl(230_80%_25%/0.72)] p-3 shadow-xl shadow-blue-900/25 backdrop-blur-md sm:block">
-      <p className="mb-2 text-[8px] font-semibold uppercase tracking-wider text-sky-200/90">hybrid_retrieval.py</p>
+      <p className="mb-2 text-[8px] font-semibold text-sky-200/90">hybrid_retrieval.py</p>
       <CodePanel />
     </motion.div>
     <motion.div {...float(1.2)} className="absolute bottom-[22%] left-[20%] hidden w-[clamp(7rem,10vw,8.5rem)] rounded-2xl border border-sky-200/40 bg-[hsl(230_80%_25%/0.72)] p-3 shadow-xl shadow-blue-900/25 backdrop-blur-md sm:block">
-      <p className="mb-1 text-[8px] font-semibold uppercase tracking-wider text-sky-200/90">Recall@k</p>
+      <p className="mb-1 text-[8px] font-semibold text-sky-200/90">Recall@k</p>
       <BarsPanel />
     </motion.div>
     <motion.div {...float(0.8, 8)} className="absolute bottom-[30%] right-[6%] hidden w-[clamp(7.5rem,11vw,9.5rem)] rounded-2xl border border-sky-200/40 bg-[hsl(230_80%_25%/0.72)] p-3 shadow-xl shadow-blue-900/25 backdrop-blur-md sm:block">
-      <p className="text-[8px] font-semibold uppercase tracking-wider text-sky-200/90">Agents online</p>
+      <p className="text-[8px] font-semibold text-sky-200/90">Agents online</p>
       <p className="mt-1 text-lg font-extrabold text-white">
         6<span className="text-xs font-semibold text-emerald-300"> ● live</span>
       </p>

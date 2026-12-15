@@ -117,15 +117,14 @@ const SideCard = ({ e, i, d, onPick }: { e: Experiment; i: number; d: number; on
       }}
       transition={{ type: 'spring', stiffness: 140, damping: 22 }}
       style={{ zIndex: 10 - abs, pointerEvents: hidden ? 'none' : 'auto' }}
-      className="absolute left-1/2 top-8 hidden h-[calc(100%-4rem)] w-[20rem] flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[hsl(232_70%_22%)] via-[hsl(250_60%_20%)] to-[hsl(234_60%_10%)] p-6 text-left text-white shadow-[0_30px_60px_-25px_hsl(233_88%_30%/0.8)] lg:flex"
+      className="absolute left-1/2 top-8 hidden h-[calc(100%-4rem)] w-[20rem] flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[hsl(232_70%_22%)] via-[hsl(250_60%_20%)] to-[hsl(234_60%_10%)] p-6 text-left text-white shadow-[0_24px_48px_-28px_rgb(15_23_42/0.55)] lg:flex"
     >
-      <span aria-hidden="true" className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-violet-500/30 blur-3xl" />
       <span className="relative font-mono text-[11px] font-bold text-sky-300">EXP-{String(i + 1).padStart(2, '0')}</span>
       <span className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/20">
         <Icon size={30} className="text-sky-200" />
       </span>
       <span className="relative">
-        <span className="block text-xl font-extrabold">{e.name}</span>
+        <span className="block text-xl font-bold">{e.name}</span>
         <span className="mt-2 flex gap-1.5">
           {e.tools.slice(0, 4).map((name) => {
             const tech = techByName(name);
@@ -221,7 +220,7 @@ const SkillsSection = () => {
                 }}
                 aria-roledescription="slide"
                 aria-label={`${active + 1} of ${N}: ${exp.name}`}
-                className="relative overflow-hidden rounded-3xl border border-border/80 bg-card p-5 shadow-[0_40px_90px_-40px_hsl(233_88%_40%/0.65)] sm:p-6"
+                className="relative overflow-hidden rounded-3xl border border-border/80 bg-card p-5 shadow-[0_24px_60px_-36px_rgb(15_23_42/0.4)] sm:p-6"
               >
                 {!pinned && (
                   <motion.span
@@ -239,7 +238,7 @@ const SkillsSection = () => {
                   </span>
                   <div className="leading-tight">
                     <p className="font-mono text-[10px] font-bold text-primary">EXP-{String(active + 1).padStart(2, '0')} · {exp.file}</p>
-                    <h3 className="text-lg font-extrabold text-foreground">{exp.name}</h3>
+                    <h3 className="text-lg font-bold text-foreground">{exp.name}</h3>
                   </div>
                   <span className="ml-auto hidden items-center gap-1.5 font-mono text-[11px] text-muted-foreground sm:flex">
                     <FlaskConical size={13} className="text-primary" /> running
@@ -249,10 +248,10 @@ const SkillsSection = () => {
                 <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
                   <Demo />
                   <div className="flex min-h-[22rem] flex-col md:min-h-[19rem]">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary">hypothesis</p>
+                    <p className="font-mono text-[11px] font-semibold text-primary">hypothesis</p>
                     <p className="mt-1.5 text-[15px] leading-relaxed text-foreground">{exp.hypothesis}</p>
 
-                    <p className="mt-5 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">instruments</p>
+                    <p className="mt-5 font-mono text-[11px] font-semibold text-primary">instruments</p>
                     <ul className="mt-2 flex flex-wrap gap-2">
                       {exp.tools.map((name) => {
                         const tech = techByName(name);
@@ -265,7 +264,7 @@ const SkillsSection = () => {
                       })}
                     </ul>
 
-                    <p className="mt-5 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">evidence</p>
+                    <p className="mt-5 font-mono text-[11px] font-semibold text-primary">evidence</p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {exp.shippedIn.map((id) => {
                         const p = projects.find((x) => x.id === id);
@@ -300,7 +299,7 @@ const SkillsSection = () => {
                   onClick={() => go(i, i > active ? 1 : -1)}
                   aria-label={e.name}
                   aria-current={i === active}
-                  className={`h-2.5 rounded-full transition-all duration-300 ${i === active ? 'w-8 bg-gradient-to-r from-blue-500 to-violet-500' : 'w-2.5 bg-primary/25 hover:bg-primary/50'}`}
+                  className={`h-2.5 rounded-full transition-[width,background-color] duration-300 ${i === active ? 'w-8 bg-gradient-to-r from-blue-500 to-violet-500' : 'w-2.5 bg-primary/25 hover:bg-primary/50'}`}
                 />
               ))}
             </div>

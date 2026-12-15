@@ -11,7 +11,7 @@ import { timeline, type TimelineItem } from '@/data/portfolio';
  */
 
 const Cap = () => (
-  <svg viewBox="0 0 160 120" className="h-28 w-36 drop-shadow-[0_18px_24px_rgba(70,80,200,0.35)]" aria-hidden="true">
+  <svg viewBox="0 0 160 120" className="h-28 w-36 drop-shadow-[0_14px_18px_rgba(15,23,42,0.2)]" aria-hidden="true">
     <defs>
       <linearGradient id="cap-top" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stopColor="#3a3f5c" />
@@ -124,7 +124,7 @@ const ExperienceSection = () => {
               branch, merged at graduation. Open a commit to read its diff.
             </p>
           </div>
-          <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }} className="hidden md:block">
+          <motion.div className="hidden md:block">
             <Cap />
           </motion.div>
         </motion.div>
@@ -230,7 +230,7 @@ const ExperienceSection = () => {
           {/* release summary */}
           <aside className="space-y-3 lg:sticky lg:top-24 lg:self-start">
             <div className="glass hidden rounded-2xl p-4 lg:block">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary">releases</p>
+              <p className="font-mono text-[11px] font-semibold text-primary">releases</p>
               <ul className="mt-2 space-y-1.5 text-sm">
                 {commits.map((c, i) => (
                   <li key={c.hash}>
@@ -245,7 +245,7 @@ const ExperienceSection = () => {
               </ul>
             </div>
             <a href="#contact" className="group block rounded-2xl border border-dashed border-primary/40 p-4 transition-colors hover:bg-primary/5">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-primary">next release</p>
+              <p className="font-mono text-[11px] font-semibold text-primary">next release</p>
               <p className="mt-1 text-sm font-bold text-foreground">
                 v2.0 — your team? <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
               </p>

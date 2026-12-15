@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, BadgeCheck, Sparkles, Trophy } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Trophy } from 'lucide-react';
 import { fadeInLeft, fadeInUp, staggerContainer, viewport } from '@/lib/motion';
 import { achievements, certifications, profile, type Achievement } from '@/data/portfolio';
 
@@ -54,14 +54,14 @@ const AchievementsSection = () => (
         variants={fadeInLeft}
         className="mx-auto w-48 sm:w-56"
       >
-        <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}>
+        <motion.div>
           <TrophyArt />
         </motion.div>
       </motion.div>
 
       <motion.div initial="hidden" whileInView="visible" viewport={viewport} variants={staggerContainer(0.1)}>
         <motion.span variants={fadeInUp} className="eyebrow">
-          <Sparkles size={14} className="-ml-1" /> Achievements
+          Achievements
         </motion.span>
         <motion.h2 variants={fadeInUp} className="section-title">Recognition &amp; Impact</motion.h2>
         <motion.p variants={fadeInUp} className="mt-3 text-muted-foreground">
@@ -103,7 +103,7 @@ const AchievementsSection = () => (
                 className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                 style={{ background: 'radial-gradient(220px circle at var(--mx, 50%) var(--my, 30%), hsl(var(--primary) / 0.16), transparent 70%)' }}
               />
-              <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-card shadow-[0_10px_30px_-10px_hsl(var(--primary)/0.5)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-90">
+              <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-card shadow-[0_8px_20px_-10px_rgb(15_23_42/0.35)] transition-transform duration-500 group-hover:-translate-y-1">
                 <Mark icon={a.icon} />
               </span>
               <h3 className="relative mt-4 text-sm font-bold leading-snug text-foreground">{a.title}</h3>

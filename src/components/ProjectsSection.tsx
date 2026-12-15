@@ -11,7 +11,7 @@ const Card = ({ p, onOpen }: { p: Project; onOpen: () => void }) => (
   <motion.article
     data-card
     variants={fadeInUp}
-    whileHover={{ y: -6 }}
+    whileHover={{ y: -3 }}
     className="ink-card group relative flex w-[78%] shrink-0 snap-start flex-col overflow-hidden rounded-3xl p-4 text-white sm:w-[46%] md:w-[31%] lg:w-[calc((100%-80px)/5)]"
   >
     {p.badge && (
@@ -26,12 +26,12 @@ const Card = ({ p, onOpen }: { p: Project; onOpen: () => void }) => (
       aria-label={`Open the ${p.title} case study`}
     >
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(hsl(220_90%_70%/0.07)_1px,transparent_1px),linear-gradient(90deg,hsl(220_90%_70%/0.07)_1px,transparent_1px)] bg-[size:16px_16px]" />
-      <div className="relative h-full transition-transform duration-700 group-hover:scale-110">
+      <div className="relative h-full transition-transform duration-700 group-hover:scale-[1.03]">
         <ProjectArt kind={p.art} />
       </div>
       {/* scan beam sweeps the illustration on hover */}
-      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-cyan-300/35 to-transparent opacity-0 transition-none group-hover:left-[110%] group-hover:opacity-100 group-hover:transition-all group-hover:duration-1000" />
-      <span className="absolute inset-x-3 bottom-3 flex translate-y-2 items-center justify-center gap-1.5 rounded-full bg-white/90 py-1.5 text-[11px] font-bold text-slate-900 opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-cyan-300/35 to-transparent opacity-0 transition-none group-hover:left-[110%] group-hover:opacity-100 group-hover:transition-[transform,opacity] group-hover:duration-1000" />
+      <span className="absolute inset-x-3 bottom-3 flex translate-y-2 items-center justify-center gap-1.5 rounded-full bg-white/90 py-1.5 text-[11px] font-bold text-slate-900 opacity-0 shadow-lg transition-[transform,opacity] duration-300 group-hover:translate-y-0 group-hover:opacity-100">
         <ScanSearch size={13} /> Open case study
       </span>
     </button>
@@ -124,7 +124,7 @@ const ProjectsSection = () => {
           <div>
             <span className="eyebrow">My Projects</span>
             <h2 className="section-title">
-              Innovative Solutions for <span className="text-gradient">Real-World Impact</span>
+              Built, Shipped <span className="text-primary">and Measured</span>
             </h2>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
               Open any card for its case study — an animated architecture flow, what I built, and the code.

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Github, Sparkles } from 'lucide-react';
+import { CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Github } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import type { Project } from '@/data/portfolio';
 import ProjectArt from './ProjectArt';
@@ -44,21 +44,21 @@ const ProjectModal = ({ project, onClose, onStep, index, total }: Props) => {
                     </span>
                   )}
                 </p>
-                <DialogTitle className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">{project.title}</DialogTitle>
+                <DialogTitle className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{project.title}</DialogTitle>
                 <DialogDescription className="mt-1 text-sm text-sky-100/80">{project.subtitle}</DialogDescription>
               </div>
             </div>
 
             <div className="space-y-6 px-6 py-6 sm:px-8">
               <section>
-                <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
-                  <Sparkles size={13} /> How it works
+                <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary">
+                  How it works
                 </h3>
                 <FlowDiagram steps={project.flow} />
               </section>
 
               <section>
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-primary">What I built</h3>
+                <h3 className="mb-2 text-sm font-semibold text-primary">What I built</h3>
                 <ul className="space-y-2">
                   {project.highlights.map((h) => (
                     <li key={h} className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground">
